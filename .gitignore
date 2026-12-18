@@ -1,0 +1,16 @@
+/runtime/
+/input/
+/*.zip
+!/NSP-Kit-Windows-x64.zip
+!/NSP-Kit-macOS-arm64.zip
+/.build-*/
+.DS_Store
+Thumbs.db
+*.elf
+*.nro
+*.nca
+*.pdb
+*.lib
+*.nsp
+*.keys
+.switch/
