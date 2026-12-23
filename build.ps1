@@ -28,7 +28,7 @@ try {
     New-Item -ItemType Directory -Path 'exefs','control' | Out-Null
     RunTool elf2nso @("$Project\app.elf", 'exefs\main')
     RunTool npdmtool @("$Project\app.json", 'exefs\main.npdm')
-    RunTool nacptool @('--create', $Title, $Author, $Version, 'control\control.nacp', "--titleid=0x$id")
+    RunTool nacptool @('--create', $Title, $Author, $Version, 'control\control.nacp', "--titleid=$id")
     $langs = 'AmericanEnglish BritishEnglish Japanese French German LatinAmericanSpanish Spanish Italian Dutch CanadianFrench Portuguese Russian Korean TraditionalChinese SimplifiedChinese BrazilianPortuguese'
     foreach ($lang in $langs.Split(' ')) {
         Copy-Item -LiteralPath "$Project\icon.jpg" -Destination "control\icon_$lang.dat"

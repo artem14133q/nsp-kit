@@ -26,7 +26,7 @@ mkdir exefs control
 "$bin/elf2nso" "$input/app.elf" exefs/main
 "$bin/npdmtool" "$input/app.json" exefs/main.npdm
 "$bin/nacptool" --create "${APP_TITLE:-Homebrew}" "${APP_AUTHOR:-Developer}" \
-    "${APP_VERSION:-1.0.0}" control/control.nacp --titleid="0x$id"
+    "${APP_VERSION:-1.0.0}" control/control.nacp --titleid="$id"
 for lang in AmericanEnglish BritishEnglish Japanese French German LatinAmericanSpanish \
     Spanish Italian Dutch CanadianFrench Portuguese Russian Korean TraditionalChinese \
     SimplifiedChinese BrazilianPortuguese; do
