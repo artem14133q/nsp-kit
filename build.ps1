@@ -9,11 +9,11 @@ $ErrorActionPreference = 'Stop'
 $bin = "$PSScriptRoot\runtime\tools\bin"
 $logo = "$PSScriptRoot\runtime\deps\logo"
 function RunTool([string]$Name, [string[]]$Arguments) {
-    & "$bin\$Name.exe" @Arguments
+    & "$bin\$Name.exe" @Arguments | Where-Object { $_ -notmatch '^\s*Key area key' }
     if ($LASTEXITCODE -ne 0) { throw "$Name failed: $LASTEXITCODE" }
 }
-$Project = (Resolve-Path -LiteralPath $Project).Path
-$Keys = (Resolve-Path -LiteralPath $Keys).Path
+$Project = (Resolve-Path -LiteralPath $Project).ProviderPath
+$Keys = (Resolve-Path -LiteralPath $Keys).ProviderPath
 foreach ($file in 'app.elf','app.json','icon.jpg') {
     if (!(Test-Path -LiteralPath "$Project\$file" -PathType Leaf)) { throw "Missing $Project\$file" }
 }
@@ -28,7 +28,18 @@ try {
     New-Item -ItemType Directory -Path 'exefs','control' | Out-Null
     RunTool elf2nso @("$Project\app.elf", 'exefs\main')
     RunTool npdmtool @("$Project\app.json", 'exefs\main.npdm')
-    RunTool nacptool @('--create', $Title, $Author, $Version, 'control\control.nacp', "--titleid=$id")
+    # Windows nacptool uses narrow argv. Populate the 12 language entries in UTF-8.
+    RunTool nacptool @('--create', 'Homebrew', 'Developer', $Version, 'control\control.nacp', "--titleid=$id")
+    $nameBytes = [Text.Encoding]::UTF8.GetBytes($Title)
+    $authorBytes = [Text.Encoding]::UTF8.GetBytes($Author)
+    if ($nameBytes.Length -ge 0x200 -or $authorBytes.Length -ge 0x100) { throw 'Title or author too long' }
+    $entry = New-Object byte[] 0x300
+    $nameBytes.CopyTo($entry, 0)
+    $authorBytes.CopyTo($entry, 0x200)
+    $nacp = [IO.File]::OpenWrite("$($work.FullName)\control\control.nacp")
+    try {
+        for ($i = 0; $i -lt 12; $i++) { $nacp.Write($entry, 0, $entry.Length) }
+    } finally { $nacp.Dispose() }
     $langs = 'AmericanEnglish BritishEnglish Japanese French German LatinAmericanSpanish Spanish Italian Dutch CanadianFrench Portuguese Russian Korean TraditionalChinese SimplifiedChinese BrazilianPortuguese'
     foreach ($lang in $langs.Split(' ')) {
         Copy-Item -LiteralPath "$Project\icon.jpg" -Destination "control\icon_$lang.dat"
